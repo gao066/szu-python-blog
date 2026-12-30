@@ -79,10 +79,10 @@
 \underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{报\hspace{0.45em}告\hspace{0.45em}人}}
-\underline{\makebox[3cm][c]{（请填写）}}
+\underline{\makebox[3cm][c]{高晨翔}}
 \hspace{0.5cm}
 \textbf{学号}
-\underline{\makebox[3cm][c]{（请填写）}}}\\[0.5cm]
+\underline{\makebox[3cm][c]{2025681114}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{实验时间}}
 \underline{\makebox[8cm][c]{2026 年 12 月 30 日}}}\\[0.5cm]
@@ -224,7 +224,7 @@ python manage.py runserver                      # 默认监听 8000 端口
 新建与编辑共用 \texttt{BlogPostForm}，\texttt{Meta.fields} 只包含 \texttt{title} 和 \texttt{text}，从表单层面排除 \texttt{author} 与 \texttt{date\_added}。表单为两字段设置中文必填提示，并在 \texttt{clean\_title}、\texttt{clean\_text} 中去除首尾空白、拒绝纯空白输入；模板逐字段显示错误并保留已填内容。
 
 \subsection{视图与权限控制}
-四个函数视图中，\texttt{index} 与 \texttt{post\_detail} 公开访问，并用 \texttt{select\_related("author")} 减少查询次数。\texttt{post\_new} 在 \texttt{form.save(commit=False)} 把 \texttt{post.author} 赋值为 \texttt{request.user}，再保存并重定向。\texttt{post\_edit} 先取出文章并比较作者，非作者立即抛出 \texttt{PermissionDenied} 异常，\textbf{之后}才构造并处理表单；作者提交合法表单后保存、提示并 \texttt{redirect(post)}，校验失败则重新渲染并显示错误。这样 403 判断发生在表单处理之前，越权请求不会进入写库逻辑。
+四个函数视图中，\texttt{index} 与 \texttt{post\_detail} 公开访问，并用 \texttt{select\_related("author")} 减少查询次数。\texttt{post\_new} 在 \texttt{form.save(commit=False)} 之后把 \texttt{post.author} 赋值为 \texttt{request.user}，再保存并重定向。\texttt{post\_edit} 先取出文章并比较作者，非作者立即抛出 \texttt{PermissionDenied} 异常，\textbf{之后}才构造并处理表单；作者提交合法表单后保存、提示并 \texttt{redirect(post)}，校验失败则重新渲染并显示错误。这样 403 判断发生在表单处理之前，越权请求不会进入写库逻辑。
 
 \subsection{模板、样式与测试}
 模板采用 \texttt{base.html} 继承结构，派生首页、详情、表单、登录页及自定义 403/404 页面；首页与详情仅在当前用户为作者时显示“编辑”按钮。正文经模板自动转义输出，未使用 \texttt{|safe}。样式集中在 \texttt{blogs/static/blogs/style.css}。测试文件 \texttt{blogs/tests.py} 分为模型、公开页面、发帖、编辑、登录退出、后台六个测试类共 29 个用例；\texttt{seed\_demo.py} 负责幂等初始化演示数据。
@@ -295,7 +295,7 @@ python manage.py runserver                      # 默认监听 8000 端口
 \section{Discussion}
 
 \subsection{方案比较与取舍}
-\textbf{排序方向。} 作业原文要求 “shows all posts in chronological order”，本实现按字面取 \texttt{date\_added} 升序（最早在前）。博客更常见“最新在前”，两者都按时间排序，但后者严格说是 reverse chronological；若要改为倒序，只需把 \texttt{Meta.ordering} 与 \texttt{index} 中的 \texttt{order\_by} 改为 \texttt{-date\_added} 并同步调整排序测试。\\
+\textbf{排序方向。} 作业要求 “shows all posts in chronological order”，本实现按字面取 \texttt{date\_added} 升序（最早在前）；博客常见的“最新在前”严格说是 reverse chronological。若要改为倒序，只需把 \texttt{Meta.ordering} 与 \texttt{index} 中的 \texttt{order\_by} 改为 \texttt{-date\_added} 并同步调整排序测试。\\
 \textbf{越权响应。} 编辑他人文章可以返回 403、返回 404 或重定向并提示。本实现选择 403，语义明确、能直接告知已登录用户“没有权限”，也便于测试断言；404 可隐藏文章是否存在，但会让用户困惑；重定向更温和，却掩盖了失败状态。模板层隐藏“编辑”按钮只是体验优化，真正的安全边界在视图，因此测试同时覆盖 GET 与 POST。
 
 \subsection{边界问题与处理}
@@ -304,10 +304,11 @@ python manage.py runserver                      # 默认监听 8000 端口
     \item \textbf{退出登录：} Django 5 的 \texttt{LogoutView} 只接受 POST，GET 退出返回 405，因此导航栏使用带 CSRF 令牌的表单提交退出。
     \item \textbf{自动时间戳与迁移：} \texttt{auto\_now\_add=True} 会忽略创建时传入的日期，演示数据与排序测试用 \texttt{QuerySet.update()} 回填时间；若在已有数据的表上后加非空 \texttt{author} 外键，迁移需要默认作者或先允许为空再回填，本项目从零建表，迁移 0001 一次完成。
     \item \textbf{自定义错误页：} 403/404 模板只在 \texttt{DEBUG=False} 时生效，调试模式会显示 Django 调试页；关闭调试后开发服务器默认不提供静态文件，本地截图时使用 \texttt{--insecure}，生产环境应交由 WhiteNoise 或 Nginx 处理。
+    \item \textbf{测试失败与修正：} 首次运行 \texttt{python manage.py test} 有两个用例失败：一是纯空白标题触发 Django 内置的“这个字段是必填项”而非预期的“标题不能为空”，后在 \texttt{BlogPostForm.\_\_init\_\_} 中覆盖 \texttt{required} 提示；二是匿名首页断言“页面不含 \texttt{/post/new/}”时误命中登录链接的 \texttt{?next=/post/new/} 参数，后改为检查 \texttt{href="/post/new/"} 并补充校验登录链接。修正后 29 个用例全部通过，暴露出提示语不一致与断言过宽两个问题。
 \end{enumerate}
 
 \subsection{局限与改进方向}
-当前实现没有自助注册与找回密码、分页、搜索、删除、评论和富文本渲染，用户需由后台或演示命令创建；SQLite 与开发服务器仅适合课程演示，测试也尚未统计覆盖率。后续可接入 \texttt{django-allauth} 完成注册登录，为首页增加分页与关键词搜索、为作者增加删除功能，补充覆盖率与持续集成，并在部署时设置 \texttt{DEBUG=0}、独立 \texttt{SECRET\_KEY}、HTTPS 与生产级数据库。总体而言，本项目完成了 19-1 与 19-5 的全部要求，权限校验、输入校验与测试证据相互印证，达到了课程小项目的目标。
+当前实现没有自助注册/找回密码、分页、搜索、删除、评论与富文本渲染，用户需由后台或演示命令创建；SQLite 与开发服务器仅适合课程演示，测试未统计覆盖率。后续可接入 \texttt{django-allauth}，为首页增加分页与搜索、为作者增加删除，补充覆盖率与持续集成，并在部署时设置 \texttt{DEBUG=0}、独立 \texttt{SECRET\_KEY}、HTTPS 与生产级数据库。总体而言，本项目完成了 19-1 与 19-5 的全部要求，权限、输入校验与测试证据相互印证。
 
 \newpage
 
