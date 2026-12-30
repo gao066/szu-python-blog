@@ -170,7 +170,9 @@ python manage.py test -v 2
 
 报告位于 `report/main.tex`（编译产物 `report/main.pdf`），严格使用深圳大学实验报告 LaTeX 模板：封面、正文五节（Objectives / Overview / Implementations / Results / Discussion，含环境与复现步骤、本人贡献与代码仓库位置）、批阅页。
 
-编译方式：上传 `report/` 目录到 Overleaf，将 Compiler 设为 **XeLaTeX** 并编译两次；本地也可使用 Tectonic / TeX Live 的 `xelatex`。字体设置优先使用模板指定的 `Noto Serif CJK SC`，在缺少该字体的本地环境中自动回退到 `SimSun`。
+编译方式：上传 `report/` 目录到 Overleaf，将 Compiler 设为 **XeLaTeX** 并编译两次；本地也可使用 Tectonic / TeX Live 的 `xelatex`。字体优先使用模板指定的 `Noto Serif CJK SC`；本地缺少该字体时，若存在 `report/fonts/` 下的 Noto Serif SC 则使用之，否则回退到 `SimSun`（`report/fonts/` 体积较大，未纳入版本控制，Overleaf 编译不需要）。
+
+报告成品共 7 页：封面 1 页 + 正文 5 页 + 指导教师批阅页 1 页，满足“正文不超过 5 页”的要求。
 
 ## 已知局限与改进方向
 
