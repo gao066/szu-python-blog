@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 虚拟环境
+.venv/
+venv/
+
+# Django 本地数据
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# LaTeX 中间产物（保留编译好的 main.pdf）
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+report/*.bbl
+report/*.blg
+report/build/
+report/fonts/
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# 工作区辅助数据
+.workbuddy/
