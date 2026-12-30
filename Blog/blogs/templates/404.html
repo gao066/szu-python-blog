@@ -1,0 +1,14 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}页面不存在 · Blog{% endblock %}
+
+{% block content %}
+<div class="card message-card">
+  <div class="big-code">404</div>
+  <h1>页面不存在</h1>
+  <p class="subtitle">你访问的文章可能已被删除，或者链接有误。</p>
+  <div class="form-actions center">
+    <a class="btn btn-primary" href="{% url 'blogs:index' %}">返回首页</a>
+  </div>
+</div>
+{% endblock %}

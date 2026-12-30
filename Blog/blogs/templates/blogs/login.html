@@ -1,0 +1,31 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}登录 · Blog{% endblock %}
+
+{% block content %}
+<div class="card form-card narrow">
+  <h1>登录</h1>
+  <p class="subtitle">登录后可以发布新文章，并编辑自己发布的文章。</p>
+
+  {% if form.errors %}
+    <div class="form-errors">用户名或密码不正确，请重新输入。</div>
+  {% endif %}
+
+  <form method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-group">
+      <label for="id_username">用户名</label>
+      <input type="text" name="username" id="id_username" class="input" value="{{ form.username.value|default:'' }}" autofocus required>
+    </div>
+    <div class="form-group">
+      <label for="id_password">密码</label>
+      <input type="password" name="password" id="id_password" class="input" required>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">登录</button>
+      <a class="btn btn-ghost" href="{% url 'blogs:index' %}">返回首页</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

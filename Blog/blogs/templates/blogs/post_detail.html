@@ -1,0 +1,20 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}{{ post.title }} · Blog{% endblock %}
+
+{% block content %}
+<article class="card article">
+  <h1 class="article-title">{{ post.title }}</h1>
+  <p class="post-meta">
+    <span class="badge">作者 {{ post.author.username }}</span>
+    <span>发布于 {{ post.date_added|date:"Y-m-d H:i" }}</span>
+  </p>
+  <div class="article-text">{{ post.text|linebreaks }}</div>
+  <div class="post-actions article-actions">
+    <a class="btn btn-ghost btn-sm" href="{% url 'blogs:index' %}">← 返回首页</a>
+    {% if user.is_authenticated and post.author_id == user.id %}
+      <a class="btn btn-primary btn-sm" href="{% url 'blogs:edit' post.pk %}">编辑这篇文章</a>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}
