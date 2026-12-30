@@ -73,7 +73,7 @@
 \underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
-\underline{\makebox[8cm][c]{（请填写）}}}\\[0.5cm]
+\underline{\makebox[8cm][c]{人工智能}}}\\[0.5cm]
 {\Large
 \noindent\makebox[3.2cm][l]{\textbf{指导教师}}
 \underline{\makebox[8cm][c]{舒婷}}}\\[0.5cm]
@@ -130,20 +130,20 @@
         box/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, text width=2.75cm, inner sep=2pt, line width=0.5pt},
         db/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, text width=1.6cm, inner sep=2pt, fill=black!4, line width=0.5pt},
         arr/.style={-{Stealth[length=2mm]}, line width=0.6pt},
-        lbl/.style={font=\footnotesize, inner sep=2pt}
+        lbl/.style={font=\footnotesize, inner sep=1.5pt, fill=white}
     ]
         % 第一行：请求处理主链路
         \node[box] (browser) at (0,0) {\textbf{浏览器}\\匿名 / 登录用户};
         \node[box] (urls) at (3.65,0) {\textbf{URL 路由}\\Blog/urls.py\\blogs/urls.py};
         \node[box] (views) at (7.30,0) {\textbf{视图 views.py}\\index / detail\\new / edit\\登录与作者校验};
-        \node[box] (tpl) at (10.95,0) {\textbf{模板 templates}\\base / index\\detail / form\\login};
+        \node[box] (tpl) at (11.2,0) {\textbf{模板 templates}\\base / index\\detail / form\\login};
         % 第二行：表单、模型与数据库
         \node[box] (forms) at (5.20,-2.75) {\textbf{表单}\\BlogPostForm\\title / text\\校验空白输入};
         \node[box] (model) at (8.70,-2.75) {\textbf{模型 BlogPost}\\title / text\\date\_added\\author $\rightarrow$ User};
-        \node[db] (db) at (12.20,-2.75) {\textbf{SQLite}\\数据库};
+        \node[db] (db) at (12.35,-2.75) {\textbf{SQLite}\\数据库};
 
         % 连线
-        \draw[arr] (browser) -- (urls) node[midway, above, lbl] {HTTP 请求};
+        \draw[arr] (browser) -- (urls) node[midway, above, lbl] {请求};
         \draw[arr] (urls) -- (views);
         \draw[arr] (views) -- (tpl) node[midway, above, lbl] {渲染};
         \draw[arr] (views) -- (forms) node[pos=0.55, below left, lbl] {校验};
@@ -308,7 +308,7 @@ python manage.py runserver                      # 默认监听 8000 端口
 \end{enumerate}
 
 \subsection{局限与改进方向}
-当前实现没有自助注册/找回密码、分页、搜索、删除、评论与富文本渲染，用户需由后台或演示命令创建；SQLite 与开发服务器仅适合课程演示，测试未统计覆盖率。后续可接入 \texttt{django-allauth}，为首页增加分页与搜索、为作者增加删除，补充覆盖率与持续集成，并在部署时设置 \texttt{DEBUG=0}、独立 \texttt{SECRET\_KEY}、HTTPS 与生产级数据库。总体而言，本项目完成了 19-1 与 19-5 的全部要求，权限、输入校验与测试证据相互印证。
+前台当前没有自助注册/找回密码、分页、搜索、删除、评论与富文本渲染，用户需由后台或管理命令创建；SQLite 与开发服务器仅适合课程演示，测试未统计覆盖率。后续可接入 \texttt{django-allauth}，为首页增加分页与搜索、为作者增加删除，补充覆盖率与持续集成，并在部署时设置 \texttt{DEBUG=0}、独立 \texttt{SECRET\_KEY}、HTTPS 与生产级数据库。总体而言，本项目完成了 19-1 与 19-5 的全部要求，权限、输入校验与测试证据相互印证。
 
 \newpage
 
